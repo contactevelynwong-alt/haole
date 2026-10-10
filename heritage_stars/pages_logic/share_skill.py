@@ -100,8 +100,6 @@ def render():
         data.add_photos(entry["id"], photos)
 
     st.markdown(branding.pills(tags["skills"] or ["Your story"]), unsafe_allow_html=True)
-    source = "Tagged by AI (Claude)" if tags["source"] == "ai" else "Tagged by keyword matching (offline mode)"
-    st.caption(source)
 
     branding.message("A new star joins the sky. Thank you for sharing your story.")
     if is_new_culture:

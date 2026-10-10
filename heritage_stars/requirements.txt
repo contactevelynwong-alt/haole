@@ -1,5 +1,4 @@
 streamlit>=1.46
 pandas
 plotly
-anthropic
 pillow

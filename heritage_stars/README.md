@@ -18,8 +18,8 @@ is a star. Each culture is a constellation in the sky:
 ## Features
 
 - **Home**: a minimal hero, "I want to teach" / "I want to learn", and a phrase of the day.
-- **Share a Skill**: tell your story in your own words. Skills are tagged by AI
-  (Claude) or by an offline keyword list. You can add photos, add a new culture,
+- **Share a Skill**: tell your story in your own words. Skills are picked out
+  automatically with a keyword list. You can add photos, add a new culture,
   and choose whether your name is shown.
 - **Find a Mentor**: mentors sorted by best fit, with no scores shown. Cards show
   first name and last initial, general area and general availability, and a
@@ -45,17 +45,6 @@ is a star. Each culture is a constellation in the sky:
 cd heritage_stars
 pip install -r requirements.txt
 ```
-
-## Optional: AI skill tagging
-
-The app works fully offline. To let Claude tag skills:
-
-```bash
-export ANTHROPIC_API_KEY="your-key"
-export ANTHROPIC_MODEL="claude-sonnet-5-5"   # optional, this is the default
-```
-
-On Streamlit Cloud, add `ANTHROPIC_API_KEY = "your-key"` under **Settings → Secrets**.
 
 ## Run
 
@@ -93,7 +82,7 @@ pages_logic/
 core/
   branding.py           colors, logo (SVG), fonts, all CSS
   data.py               loads CSVs into st.session_state; privacy helpers; sessions
-  tagging.py            extract_skills(): Claude API or keyword fallback
+  tagging.py            extract_skills(): keyword-based skill tags
   matching.py           best-fit sorting (skills, availability, neighborhood)
   graph.py              builds and draws the constellation (Plotly)
   share_card.py         makes the Story Card PNG (Pillow)
