@@ -2,12 +2,13 @@
 Builds the constellation: nodes (stars) and edges (lines) from session_state,
 then draws them with Plotly.
 
+PRIVACY: the sky shows cultures, skills and archive entries, never people.
+Each student learning a skill appears as a small, unnamed "learner" star.
+
 Layout idea:
   * Each culture gets a fixed "center" in the sky (CULTURE_CENTERS).
-  * The culture node sits at the center; its seniors and archive entries
-    are placed on circles around it, with a little random jitter.
-  * Students float between clusters: at the average position of the seniors
-    they are connected to (or near their own culture's archive entries).
+  * Its skills sit on an inner ring, its archive entries on an outer ring.
+  * Learner stars sit just outside the skill they are learning.
 """
 
 import math
@@ -16,6 +17,7 @@ import random
 import plotly.graph_objects as go
 
 from core import data
+from core.branding import CREAM, DEEP_NIGHT, GOLD, MUTED, NIGHT, rgba
 
 # Fixed positions for each culture cluster (x, y). New cultures get a slot
 # from EXTRA_CENTERS automatically.
@@ -25,21 +27,20 @@ CULTURE_CENTERS = {
     "Filipino": (7, -4.5),
     "Japanese": (-7, -4.5),
 }
-EXTRA_CENTERS = [(0, 9), (0, -9), (-14, 0), (14, 0), (0, 0)]
+EXTRA_CENTERS = [(0, 0), (0, 9), (0, -9), (-14, 0), (14, 0)]
 
-# How each node type looks. Edit colors/sizes here.
+# How each node type looks. Edit sizes here (colors come from branding.py).
 NODE_STYLE = {
-    "culture": {"color": "#f5c542", "size": 34, "symbol": "star"},
-    "senior": {"color": "#ffe9a8", "size": 20, "symbol": "star"},
-    "student": {"color": "#6fb7ff", "size": 15, "symbol": "star"},
-    "archive": {"color": "#ffffff", "size": 9, "symbol": "star"},
+    "culture": {"color": GOLD, "size": 34},
+    "skill": {"color": GOLD, "size": 15},
+    "skill_at_risk": {"color": rgba(MUTED, 0.4), "size": 15},
+    "archive": {"color": GOLD, "size": 9},
+    "learner": {"color": GOLD, "size": 8},
 }
 EDGE_STYLE = {
-    "culture-senior": {"color": "rgba(245,197,66,0.35)", "width": 1.5},
-    "culture-archive": {"color": "rgba(255,255,255,0.15)", "width": 1},
-    "senior-archive": {"color": "rgba(255,255,255,0.35)", "width": 1},
-    "student-archive": {"color": "rgba(111,183,255,0.5)", "width": 1.2},
-    "mentorship": {"color": "#f5c542", "width": 3.5},  # the highlighted gold line
+    "culture-skill": {"color": rgba(GOLD, 0.35), "width": 1.2},
+    "culture-archive": {"color": rgba(GOLD, 0.18), "width": 1},
+    "skill-learner": {"color": GOLD, "width": 2.5},  # a gold line = someone is learning
 }
 
 
@@ -54,9 +55,20 @@ def _ring(center, index, count, radius, rng, start_deg=0, span_deg=360):
     """Position #index of count, spread over an arc of a circle, with jitter.
     By default the arc is the full circle."""
     step = span_deg / max(count, 1)
-    angle = math.radians(start_deg + step * index) + rng.uniform(-0.15, 0.15)
-    r = radius + rng.uniform(-0.25, 0.25)
+    angle = math.radians(start_deg + step * index) + rng.uniform(-0.12, 0.12)
+    r = radius + rng.uniform(-0.2, 0.2)
     return center[0] + r * math.cos(angle), center[1] + r * math.sin(angle)
+
+
+def _skills_by_culture():
+    """{culture: [skill, ...]} from every senior's skills (no duplicates)."""
+    result = {}
+    for senior in data.seniors():
+        skills = result.setdefault(senior["culture"], [])
+        for skill in senior["skills"]:
+            if skill.lower() not in [s.lower() for s in skills]:
+                skills.append(skill)
+    return result
 
 
 def build_graph():
@@ -66,96 +78,70 @@ def build_graph():
     edges: list of {"source", "target", "kind"}
     """
     rng = random.Random(42)  # fixed seed so stars don't jump between reruns
-    seniors, students = data.seniors(), data.students()
-    archive, connections = data.archive(), data.connections()
-
     centers = _culture_centers(data.all_cultures())
+    skills = _skills_by_culture()
     nodes, edges = {}, []
 
-    # 1) Culture stars at the center of each cluster
-    for culture, (x, y) in centers.items():
-        nodes[f"C:{culture}"] = {
-            "id": f"C:{culture}", "label": culture, "type": "culture",
-            "culture": culture, "x": x, "y": y,
-            "hover": f"<b>{culture}</b><br>Culture constellation",
-        }
-
-    # 2) Seniors on an inner ring around their culture
     for culture, center in centers.items():
-        group = [s for s in seniors if s["culture"] == culture]
-        for i, s in enumerate(group):
-            # Leave the top of the circle empty so the culture label stays readable
-            x, y = _ring(center, i + 0.5, len(group), 1.9, rng, start_deg=140, span_deg=260)
-            nodes[s["id"]] = {
-                "id": s["id"], "label": s["name"], "type": "senior",
-                "culture": culture, "x": x, "y": y,
-                "hover": f"<b>{s['name']}</b> (Senior)<br>{', '.join(s['skills'])}",
-            }
-            edges.append({"source": f"C:{culture}", "target": s["id"], "kind": "culture-senior"})
+        # 1) The culture's center star
+        cid = f"C:{culture}"
+        nodes[cid] = {"id": cid, "label": culture, "type": "culture", "culture": culture,
+                      "x": center[0], "y": center[1],
+                      "hover": f"<b>{culture}</b><br>Click to open this constellation"}
 
-    # 3) Archive entries on an outer ring around their culture
-    for culture, center in centers.items():
-        group = [a for a in archive if a["culture"] == culture]
-        for i, a in enumerate(group):
-            x, y = _ring(center, i + 0.5, len(group), 3.4, rng)
-            nodes[a["id"]] = {
-                "id": a["id"], "label": a["title"], "type": "archive",
-                "culture": culture, "x": x, "y": y,
-                "hover": f"<b>{a['title']}</b><br>{a['type']} · shared by {data.person_name(a['shared_by'])}",
-            }
-            edges.append({"source": f"C:{culture}", "target": a["id"], "kind": "culture-archive"})
+        # 2) Skills on an inner ring (leave the top open for the culture's name)
+        group = skills.get(culture, [])
+        for i, skill in enumerate(group):
+            sid = f"K:{culture}:{skill.lower()}"
+            x, y = _ring(center, i + 0.5, len(group), 2.0, rng, start_deg=155, span_deg=230)
+            at_risk = data.skill_is_at_risk(culture, skill)
+            nodes[sid] = {"id": sid, "label": skill, "culture": culture, "x": x, "y": y,
+                          "type": "skill_at_risk" if at_risk else "skill",
+                          "hover": f"<b>{skill}</b><br>"
+                                   + ("No one is learning this yet" if at_risk else "Being passed down")}
+            edges.append({"source": cid, "target": sid, "kind": "culture-skill"})
 
-    # 4) Students: between the seniors they're connected to
-    for st_ in students:
-        linked = [c["senior_id"] for c in connections
-                  if c["student_id"] == st_["id"] and c["senior_id"] in nodes]
-        if linked:
-            xs = [nodes[sid]["x"] for sid in linked]
-            ys = [nodes[sid]["y"] for sid in linked]
-            # Pull the student toward the middle of the sky so the line is visible
-            x = sum(xs) / len(xs) * 0.5 + rng.uniform(-0.4, 0.4)
-            y = sum(ys) / len(ys) * 0.5 + rng.uniform(-0.4, 0.4)
-            culture = nodes[linked[0]]["culture"]
-        else:
-            # Not connected yet: wait quietly near the middle of the sky
-            x, y = rng.uniform(-1.5, 1.5), rng.uniform(-1.2, 1.2)
-            culture = ""
-        nodes[st_["id"]] = {
-            "id": st_["id"], "label": st_["name"], "type": "student",
-            "culture": culture, "x": x, "y": y,
-            "hover": f"<b>{st_['name']}</b> (Student)<br>Wants to learn: {', '.join(st_['wants_to_learn'])}",
-        }
+        # 3) Archive entries on an outer ring
+        entries = [a for a in data.archive() if a["culture"] == culture]
+        for i, a in enumerate(entries):
+            x, y = _ring(center, i, len(entries), 3.3, rng, start_deg=20)
+            nodes[a["id"]] = {"id": a["id"], "label": a["title"], "type": "archive",
+                              "culture": culture, "x": x, "y": y,
+                              "hover": f"<b>{a['title']}</b><br>{a['type']}"}
+            edges.append({"source": cid, "target": a["id"], "kind": "culture-archive"})
 
-    # 5) Edges for who shared what, and mentorship lines
-    for a in archive:
-        if a["shared_by"] in nodes:
-            kind = "student-archive" if nodes[a["shared_by"]]["type"] == "student" else "senior-archive"
-            edges.append({"source": a["shared_by"], "target": a["id"], "kind": kind})
-        if a.get("linked_senior_id") in nodes:
-            edges.append({"source": a["linked_senior_id"], "target": a["id"], "kind": "senior-archive"})
-
-    for c in connections:
-        if c["student_id"] in nodes and c["senior_id"] in nodes:
-            edges.append({"source": c["student_id"], "target": c["senior_id"], "kind": "mentorship"})
+    # 4) One small learner star per connection, just outside its skill
+    for n, conn in enumerate(data.connections()):
+        senior = data.find_person(conn["senior_id"])
+        if not senior:
+            continue
+        sid = f"K:{senior['culture']}:{conn['skill'].lower()}"
+        if sid not in nodes:
+            continue  # skill not in the sky (e.g. only a language); skip quietly
+        skill_node = nodes[sid]
+        cx, cy = centers[senior["culture"]]
+        angle = math.atan2(skill_node["y"] - cy, skill_node["x"] - cx) + rng.uniform(-0.5, 0.5)
+        lid = f"L:{n}"
+        nodes[lid] = {"id": lid, "label": "", "type": "learner", "culture": senior["culture"],
+                      "x": skill_node["x"] + 0.9 * math.cos(angle),
+                      "y": skill_node["y"] + 0.9 * math.sin(angle),
+                      "hover": f"A learner<br>{conn['skill']}"}
+        edges.append({"source": sid, "target": lid, "kind": "skill-learner"})
 
     return nodes, edges
 
 
 def filter_graph(nodes, edges, culture):
-    """Keep only one culture's cluster (plus students connected to it)."""
+    """Keep only one culture's cluster."""
     keep = {nid for nid, n in nodes.items() if n["culture"] == culture}
-    # Include students whose mentors are in this culture
-    for e in edges:
-        if e["kind"] == "mentorship" and e["target"] in keep:
-            keep.add(e["source"])
     nodes = {nid: n for nid, n in nodes.items() if nid in keep}
     edges = [e for e in edges if e["source"] in keep and e["target"] in keep]
     return nodes, edges
 
 
-def draw(nodes, edges, highlight_ids=(), height=700):
+def draw(nodes, edges, height=640, show_labels=True):
     """Turn nodes + edges into a Plotly night-sky figure.
-    highlight_ids: node ids to draw with a glowing ring (e.g. newest stars)."""
+    Each point carries its node id in customdata, so clicks can be read back."""
     fig = go.Figure()
 
     # Faint background stars for atmosphere (fixed seed)
@@ -167,11 +153,11 @@ def draw(nodes, edges, highlight_ids=(), height=700):
     else:
         x0, x1, y0, y1 = -8, 8, -6, 6
     fig.add_trace(go.Scatter(
-        x=[rng.uniform(x0, x1) for _ in range(250)],
-        y=[rng.uniform(y0, y1) for _ in range(250)],
+        x=[rng.uniform(x0, x1) for _ in range(260)],
+        y=[rng.uniform(y0, y1) for _ in range(260)],
         mode="markers", hoverinfo="skip", showlegend=False,
-        marker={"size": [rng.choice([1, 1.5, 2, 2.5]) for _ in range(250)],
-                "color": "rgba(255,255,255,0.35)"},
+        marker={"size": [rng.choice([1, 1.5, 2, 2.5]) for _ in range(260)],
+                "color": rgba(CREAM, 0.15)},
     ))
 
     # Edges: one trace per kind so each kind has its own color/width
@@ -189,51 +175,36 @@ def draw(nodes, edges, highlight_ids=(), height=700):
                 line={"color": style["color"], "width": style["width"]},
             ))
 
-    # Glow ring behind highlighted (newest) stars
-    glow = [nodes[i] for i in highlight_ids if i in nodes]
-    if glow:
-        fig.add_trace(go.Scatter(
-            x=[n["x"] for n in glow], y=[n["y"] for n in glow],
-            mode="markers", hoverinfo="skip", showlegend=False,
-            marker={"size": 44, "color": "rgba(245,197,66,0.25)",
-                    "line": {"color": "#f5c542", "width": 2}},
-        ))
-
-    # Nodes: one trace per type (this also builds the legend)
-    legend_names = {"culture": "Culture", "senior": "Senior",
-                    "student": "Student", "archive": "Archive entry"}
+    # Nodes: one trace per type
     for ntype, style in NODE_STYLE.items():
         group = [n for n in nodes.values() if n["type"] == ntype]
         if not group:
             continue
-        show_text = ntype in ("culture", "senior", "student")
         fig.add_trace(go.Scatter(
             x=[n["x"] for n in group], y=[n["y"] for n in group],
-            mode="markers+text" if show_text else "markers",
-            text=[n["label"] for n in group] if show_text else None,
-            textposition="top center" if ntype == "culture" else "bottom center",
-            textfont={"color": style["color"], "size": 14 if ntype == "culture" else 11},
+            mode="markers",
+            customdata=[n["id"] for n in group],
             hovertext=[n["hover"] for n in group], hoverinfo="text",
-            name=legend_names[ntype],
-            marker={"symbol": style["symbol"], "size": style["size"], "color": style["color"],
-                    "line": {"color": "rgba(255,255,255,0.6)", "width": 0.5}},
+            showlegend=False,
+            marker={"symbol": "star", "size": style["size"], "color": style["color"],
+                    "line": {"width": 0}},
         ))
+
+    # Culture names, on a Night background so they stay readable
+    if show_labels:
+        for n in nodes.values():
+            if n["type"] == "culture":
+                fig.add_annotation(x=n["x"], y=n["y"], text=n["label"], showarrow=False,
+                                   yshift=30, bgcolor=NIGHT, borderpad=3,
+                                   font={"color": GOLD, "size": 16, "family": "DM Sans, sans-serif"})
 
     fig.update_layout(
         height=height,
-        paper_bgcolor="#0b1026", plot_bgcolor="#0b1026",
+        paper_bgcolor=NIGHT, plot_bgcolor=NIGHT,
         margin={"l": 10, "r": 10, "t": 10, "b": 10},
         xaxis={"visible": False}, yaxis={"visible": False, "scaleanchor": "x"},
-        legend={"font": {"color": "white"}, "orientation": "h", "y": -0.02},
-        hoverlabel={"bgcolor": "#1a2245", "font": {"color": "white"}},
-        dragmode="pan",
+        hoverlabel={"bgcolor": DEEP_NIGHT, "bordercolor": GOLD,
+                    "font": {"color": CREAM, "family": "DM Sans, sans-serif"}},
+        dragmode=False, clickmode="event+select",
     )
     return fig
-
-
-def metrics(nodes, edges):
-    """(stars, student-senior connections, cultures preserved)."""
-    stars = len(nodes)
-    links = sum(1 for e in edges if e["kind"] == "mentorship")
-    cultures = sum(1 for n in nodes.values() if n["type"] == "culture")
-    return stars, links, cultures

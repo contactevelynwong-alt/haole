@@ -1,140 +1,115 @@
-"""Feature 3: Find a Mentor. Students get matched with seniors."""
+"""Find a Mentor: students find seniors and request a session.
+
+PRIVACY: cards show first name + last initial, culture, general area and
+general availability. What a student wants to learn is never displayed;
+it is only used behind the scenes for matching.
+"""
+
+import datetime
 
 import streamlit as st
 
-from core import data, matching
+from core import branding, data, matching
 
-NEW_STUDENT = "➕ I'm new here"
+NEW_STUDENT = "I'm new here"
+LANGUAGES = {"cantonese", "mandarin", "spanish", "tagalog", "japanese", "english", "vietnamese"}
 
 
 def _pick_student():
     """Select an existing student (default Maya) or create a new one."""
     students = data.students()
-    names = [s["name"] for s in students] + [NEW_STUDENT]
+    labels = [data.short_name(s["name"]) for s in students] + [NEW_STUDENT]
     default = next((i for i, s in enumerate(students) if s["name"] == "Maya"), 0)
     # A student who was just created gets pre-selected (set before the widget draws)
     if "pending_student" in st.session_state:
         st.session_state["mentor_student"] = st.session_state.pop("pending_student")
-    if st.session_state.get("mentor_student") not in names:
-        st.session_state["mentor_student"] = names[default]
-    choice = st.selectbox("Who is looking for a mentor?", names, key="mentor_student")
+    if st.session_state.get("mentor_student") not in labels:
+        st.session_state["mentor_student"] = labels[default]
+    choice = st.selectbox("Learning as", labels, key="mentor_student")
 
     if choice != NEW_STUDENT:
-        return next(s for s in students if s["name"] == choice)
+        return students[labels.index(choice)]
 
     with st.form("new_student"):
         name = st.text_input("Your name")
-        hood = st.selectbox("Neighborhood", data.NEIGHBORHOODS)
-        wants = st.text_input("What do you want to learn? (separate with commas)",
+        hood = st.selectbox("Neighborhood (kept private)", data.NEIGHBORHOODS)
+        wants = st.text_input("What do you hope to learn? (only used to find your mentor)",
                               placeholder="Cantonese, family recipes")
         times = st.multiselect("When are you free?", data.AVAILABILITY_OPTIONS)
-        if st.form_submit_button("Save me as a student", type="primary"):
+        if st.form_submit_button("Continue", type="primary"):
             if not name or not wants:
-                st.warning("Please add your name and what you want to learn.")
+                st.warning("Please add your name and what you hope to learn.")
             else:
                 student = data.add_student(
                     name, hood, [w.strip() for w in wants.split(",") if w.strip()], times)
-                data.mark_new_star(student["id"])
-                st.session_state["pending_student"] = student["name"]
+                st.session_state["pending_student"] = data.short_name(student["name"])
                 st.rerun()  # reload so the new student appears in the dropdown
     return None
 
 
-def _learn_before_you_meet(senior):
-    """1-2 archive entries from this senior, or else from their culture."""
-    entries = [a for a in data.archive() if a["shared_by"] == senior["id"]]
-    if len(entries) < 2:
-        entries += [a for a in data.archive()
-                    if a["culture"] == senior["culture"] and a not in entries]
-    return entries[:2]
+def _teaches_line(senior, matched):
+    """'Teaches Cantonese and dumpling making' (matched skills first, two at most)."""
+    ordered = matched + [s for s in senior["skills"] if s not in matched]
+    picks = [s if s.lower() in LANGUAGES else s.lower() for s in ordered[:2]]
+    return "Teaches " + " and ".join(picks)
 
 
-def _match_card(student, match, rank):
-    senior = match["senior"]
-    with st.container(border=True):
-        left, right = st.columns([3, 1])
-        left.subheader(f"{rank}. {senior['name']}")
-        age = f" · age {senior['age']}" if senior.get("age") else ""
-        left.write(f"**{senior['culture']}** · {senior['neighborhood']}{age}")
-        right.metric("Match", f"{match['score']}%")
-
-        # Highlight the skills that matched what the student wants
-        skill_text = " ".join(
-            f":orange-background[**{s}**]" if s in match["skills"] else s
-            for s in senior["skills"]
-        )
-        st.markdown(f"**Skills:** {skill_text}")
-        times = ", ".join(match["times"]) if match["times"] else "no overlap yet"
-        st.write(f"**Shared availability:** {times}")
-        st.write(f"*“{senior['bio']}”*")
-        if match["reasons"]:
-            st.caption("Why this match: " + " · ".join(match["reasons"]))
-
-        with st.expander("📖 Learn before you meet"):
-            for entry in _learn_before_you_meet(senior):
-                icon = data.TYPE_ICONS.get(entry["type"], "⭐")
-                st.markdown(f"**{icon} {entry['title']}**")
-                st.write(entry["content"])
-
-        if data.is_connected(student["id"], senior["id"]):
-            st.success(f"🤝 You're connected to {senior['name']}.")
-        elif st.button(f"🤝 Connect with {senior['name']}", key=f"connect_{senior['id']}",
-                       type="primary"):
-            skill = match["skills"][0] if match["skills"] else ""
-            data.add_connection(student["id"], senior["id"], skill)
-            data.mark_new_star(student["id"])
-            st.session_state["last_connection"] = (student["id"], senior["id"])
+def _request_form(student, senior, skill):
+    with st.form(f"request_{senior['id']}"):
+        c1, c2 = st.columns(2)
+        date = c1.date_input("Day", value=datetime.date.today() + datetime.timedelta(days=3),
+                             min_value=datetime.date.today())
+        time = c2.time_input("Time", value=datetime.time(10, 0), step=1800)
+        place = st.selectbox("Where to meet (always a public place)", data.MEETING_PLACES)
+        note = st.text_input("A short message (optional)",
+                             placeholder="I'd love to learn to talk with my grandmother.")
+        if st.form_submit_button("Send request", type="primary"):
+            data.add_session(student["id"], senior["id"], skill, date, time, place, note)
+            st.session_state["requesting"] = None
+            st.session_state["request_sent"] = senior["id"]
             st.rerun()
 
 
-def _add_what_you_learned(student, senior):
-    """After connecting: record what you learned. Linked to BOTH people."""
-    st.markdown("### ⭐ Add what you learned to the Archive")
-    st.write(f"Your entry will be linked to you **and** {senior['name']}, "
-             "so the constellation grows.")
-    with st.form("learned_form", clear_on_submit=True):
-        entry_type = st.selectbox("Type", data.ARCHIVE_TYPES, index=1)
-        title = st.text_input("Title", placeholder="Jo san (早晨) - Good morning")
-        content = st.text_area("What did you learn?")
-        if st.form_submit_button("Add to the Archive", type="primary"):
-            if not title or not content:
-                st.warning("Please add a title and what you learned.")
-                return
-            entry = data.add_archive_entry(
-                entry_type, title, senior["culture"], content,
-                shared_by=student["id"], created_by_role="student",
-                linked_senior_id=senior["id"])
-            data.mark_new_star(entry["id"])
-            st.success(f"New star added to the {senior['culture']} constellation, "
-                       f"linked to {student['name']} and {senior['name']}!")
+def _mentor_card(student, match):
+    senior = match["senior"]
+    with st.container(border=True):
+        st.subheader(f"{data.short_name(senior['name'])} · {senior['culture']}")
+        st.write(" · ".join([
+            _teaches_line(senior, match["skills"]),
+            data.general_availability(senior["availability"]),
+            data.general_area(senior["neighborhood"]),
+        ]))
+        if senior.get("quote"):
+            branding.handwritten(f"“{senior['quote']}”", size="1.6rem")
+
+        if st.session_state.get("request_sent") == senior["id"]:
+            branding.message("Your request is on its way. Every connection starts "
+                             "with a single line between two stars.")
+        elif st.session_state.get("requesting") == senior["id"]:
+            skill = match["skills"][0] if match["skills"] else (senior["skills"] or [""])[0]
+            _request_form(student, senior, skill)
+        elif st.button("Request a session", key=f"req_{senior['id']}", type="primary"):
+            st.session_state["requesting"] = senior["id"]
+            st.rerun()
 
 
-def render():
-    st.title("🤝 Find a Mentor")
-    st.write("Tell us what you want to learn, and we'll find a senior who carries it.")
+def render(go_to):
+    st.title("Find a Mentor")
+    st.write("Some things can't be learned from a screen. "
+             "Find someone who carries what you're looking for.")
 
     student = _pick_student()
     if student is None:
         return
 
-    st.info(f"**{student['name']}** wants to learn: {', '.join(student['wants_to_learn'])}  \n"
-            f"Neighborhood: {student['neighborhood']} · Free: {', '.join(student['availability'])}")
+    # Sorted by best fit behind the scenes; no scores are shown.
+    matches = matching.top_matches(student, data.seniors())
+    if not matches:
+        branding.message("This corner of the sky is quiet, for now.")
+        return
+    for match in matches:
+        _mentor_card(student, match)
 
-    # Celebrate a connection that was just made (survives the rerun)
-    last = st.session_state.get("last_connection")
-    if last and last[0] == student["id"]:
-        senior = data.find_person(last[1])
-        st.success(f"You're now connected to {senior['name']}. "
-                   "A new line was drawn in your constellation! ✨")
-        st.balloons()
-        st.session_state["last_connection"] = None
-        st.session_state["learned_from"] = (student["id"], senior["id"])
-
-    st.markdown("### Your top 3 matches")
-    for rank, match in enumerate(matching.top_matches(student, data.seniors()), start=1):
-        _match_card(student, match, rank)
-
-    # Offer the "what I learned" form for this student's most recent mentor
-    learned = st.session_state.get("learned_from")
-    if learned and learned[0] == student["id"]:
-        _add_what_you_learned(student, data.find_person(learned[1]))
+    if st.session_state.get("request_sent"):
+        st.button("See it in My Sessions", on_click=go_to, args=("My Sessions",),
+                  type="secondary")

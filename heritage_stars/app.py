@@ -1,36 +1,25 @@
 """
-Heritage Stars, the entry point.
+Haole, the entry point.
 
 Run with:   streamlit run app.py
 
-This file only does three things:
-  1. Loads the sample data into st.session_state (core/data.py)
-  2. Draws the sidebar navigation
-  3. Calls the render() function of the selected page (pages_logic/)
+This file only does four things:
+  1. Loads the brand styles (core/branding.py)
+  2. Loads the sample data into st.session_state (core/data.py)
+  3. Draws the sidebar: logo + navigation
+  4. Calls the render() function of the selected page (pages_logic/)
 """
 
 import streamlit as st
 
-from core import data
-from pages_logic import archive, constellation, find_mentor, home, share_skill
+from core import branding, data
+from pages_logic import constellation, find_mentor, home, my_sessions, share_skill
 
-st.set_page_config(page_title="Heritage Stars", page_icon="⭐", layout="wide")
-
-# Larger, friendlier fonts (seniors may use the sign-up form)
-st.markdown(
-    """
-    <style>
-      html, body, [class*="css"], .stMarkdown p, label { font-size: 1.12rem; }
-      .stTextInput input, .stTextArea textarea { font-size: 1.15rem; }
-      .stButton button { font-size: 1.1rem; padding: 0.6rem 1.2rem; }
-    </style>
-    """,
-    unsafe_allow_html=True,
-)
-
+st.set_page_config(page_title=branding.APP_NAME, layout="wide")
+branding.inject_css()
 data.init_state()
 
-PAGES = ["Home", "Share a Skill", "Culture Archive", "Find a Mentor", "The Constellation"]
+PAGES = ["Home", "Share a Skill", "Find a Mentor", "My Sessions", "Constellation & Archive"]
 
 
 def go_to(page):
@@ -39,23 +28,18 @@ def go_to(page):
 
 
 with st.sidebar:
-    st.markdown("## ⭐ Heritage Stars")
-    page = st.radio("Go to", PAGES, key="nav")
+    branding.show_logo(size=40)
+    st.markdown(f'<div class="haole-mono haole-muted" style="margin:0.3rem 0 1.2rem">'
+                f"{branding.TAGLINE}</div>", unsafe_allow_html=True)
+    page = st.radio("Navigation", PAGES, key="nav", label_visibility="collapsed")
 
 if page == "Home":
     home.render(go_to)
 elif page == "Share a Skill":
     share_skill.render()
-elif page == "Culture Archive":
-    archive.render()
 elif page == "Find a Mentor":
-    find_mentor.render()
+    find_mentor.render(go_to)
+elif page == "My Sessions":
+    my_sessions.render()
 else:
     constellation.render()
-
-# Drawn last so the counts include anything the page just added
-with st.sidebar:
-    st.divider()
-    st.caption(f"⭐ {len(data.seniors())} seniors · {len(data.students())} students · "
-               f"{len(data.archive())} archive stars · {len(data.connections())} connections")
-    st.caption("Crafting Constellations 🌌")

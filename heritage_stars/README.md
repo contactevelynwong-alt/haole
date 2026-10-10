@@ -1,20 +1,43 @@
-# ⭐ Heritage Stars
+# Haole
 
-**Learn what you can't learn online, from the people who carry it.**
+**Generations connected. Stories preserved.**
 
-In America, culture fades one generation at a time. Grandparents speak the
-language and know the recipes, but grandchildren often don't. Heritage Stars
-connects generations so that knowledge gets passed down.
+Seniors and families share languages, recipes, and traditions. Students learn
+them in person, before they're lost.
 
 Hackathon theme: **Crafting Constellations.** Every piece of cultural knowledge
-is a **star**, and the app connects stars into constellations:
+is a star. Each culture is a constellation in the sky:
 
-| Action | What happens in the sky |
+| What happens | What you see in the sky |
 |---|---|
-| A senior shares a skill | A new senior star joins their culture's cluster |
-| Anyone adds a recipe, phrase, song, or story | A small white star joins that culture (linked to whoever shared it) |
-| A student connects with a mentor | A **gold line** is drawn between the student and the senior |
-| A student adds what they learned | A new star appears, linked to **both** the student and the senior |
+| A senior shares a skill | A new skill star joins their culture (a new culture starts a new constellation) |
+| Someone adds a recipe, phrase, song, or story | A small gold star joins that culture |
+| A session is confirmed | A gold line is drawn from that skill to a small, unnamed learner star |
+| A skill nobody was learning gets its first student | The faded star turns full gold: "A fading star shines again." |
+
+## Features
+
+- **Home**: a minimal hero, "I want to teach" / "I want to learn", and a phrase of the day.
+- **Share a Skill**: tell your story in your own words. Skills are tagged by AI
+  (Claude) or by an offline keyword list. You can add photos, add a new culture,
+  and choose whether your name is shown.
+- **Find a Mentor**: mentors sorted by best fit, with no scores shown. Cards show
+  first name and last initial, general area and general availability, and a
+  short handwritten-style quote. Then "Request a session".
+- **My Sessions**: students see their requests. Seniors (or family) accept, or
+  suggest another time. Confirming a session creates a shareable **Story Card**
+  (a 1080x1920 PNG).
+- **Constellation & Archive**: the whole sky. Click a culture's star (or its
+  button) to open its photo-first archive of recipes, phrases, songs, stories
+  and skills.
+
+### Privacy
+- Names are always shown as first name + last initial (e.g. "Lily W."), or as
+  "a community member" if the person chooses.
+- Ages, addresses, exact neighborhoods, phone numbers and emails are never shown.
+- What a student wants to learn is used only for their own matching.
+- The constellation shows cultures and skills, never people's names.
+- Sessions are always in public places (senior center, library, community center, school).
 
 ## Install
 
@@ -25,17 +48,14 @@ pip install -r requirements.txt
 
 ## Optional: AI skill tagging
 
-The app works fully **offline**: skill tags come from a keyword dictionary in
-`core/tagging.py`. To use Claude for tagging instead:
+The app works fully offline. To let Claude tag skills:
 
 ```bash
 export ANTHROPIC_API_KEY="your-key"
 export ANTHROPIC_MODEL="claude-sonnet-5-5"   # optional, this is the default
 ```
 
-The Share a Skill page shows a small caption saying whether AI or the keyword
-fallback was used. If the API call fails for any reason, the app falls back to
-keywords on its own.
+On Streamlit Cloud, add `ANTHROPIC_API_KEY = "your-key"` under **Settings → Secrets**.
 
 ## Run
 
@@ -43,58 +63,61 @@ keywords on its own.
 streamlit run app.py
 ```
 
-Then open http://localhost:8501.
+Then open http://localhost:8501. Refreshing the browser resets everything to the sample data.
 
-## Demo click path (about 3 minutes)
+## Demo click path
 
-1. **Home**: the "fading constellation" (1st Gen has 5 stars, 3rd Gen has 1 dim star).
-   Click **⭐ Share a Skill**.
-2. **Share a Skill**: click **✨ Try an example**. It fills in Grace Lau, Richmond,
-   Cantonese, Sat AM / Sun PM, and the Guangzhou story. Click **⭐ Add my star**.
-   You'll see the tags *Cantonese, Dumpling making, Erhu*, balloons, and
-   "You just added a new star to the Cantonese constellation!"
-3. **Culture Archive**: in Browse, set Culture = **Cantonese** (dumplings, two
-   phrases, the erhu song). Open **Add to the Archive**: Type = Phrase,
-   Title = `Jo san (早晨) - Good morning`, Culture = Cantonese, Content =
-   `Good morning! Say it to your grandma.`, Shared by = Lily Wong. Click
-   **Add to the Archive**, then see the new card at the top of Browse.
-4. **Find a Mentor**: Maya is preselected (Richmond, wants Cantonese + family
-   recipes). Her top matches include Grace Lau (the star you just added) and
-   Lily Wong. Open **Learn before you meet**, then click **🤝 Connect with Lily Wong**.
-   Optionally fill in **Add what you learned to the Archive**; that entry is
-   linked to both Maya and Lily.
-5. **The Constellation**: Maya's blue star now has a **gold line** to Lily, and
-   the new stars have glowing rings. Pick "Cantonese" in the filter to zoom in.
-   The metrics count stars, connections, and cultures.
+1. **Home**: read the phrase of the day aloud. Click **I want to teach**.
+2. **Share a Skill**: click **Try an example**, then add a photo under "Add photos".
+   Click **Add my star**. You'll see gold tag pills and "A new star joins the sky."
+3. **Find a Mentor**: Maya is selected. On **Lily W. · Cantonese**, click
+   **Request a session**, keep the suggested day, time and place, and click **Send request**.
+4. **My Sessions**: switch to **I'm a senior or family**. Lily W. is already
+   selected. Click **Accept**. You'll see "Two generations, one story", then
+   "A fading star shines again." The **Story Card** appears with a download button.
+5. **Constellation & Archive**: click the **Cantonese** star (or the Cantonese
+   button). Cards with photos come first (Grace's skills, with the photo you added),
+   then everything else, newest first. Click **Back to sky**.
 
 ## How the code is organized
 
 ```
-app.py                  entry point: loads data, sidebar navigation, calls a page
+app.py                  entry point: styles, data, sidebar navigation
 pages_logic/
-  home.py               landing section + fading-constellation visual
-  share_skill.py        Feature 1: Share a Skill
-  archive.py            Feature 2: Culture Archive (Browse / Add)
-  find_mentor.py        Feature 3: Find a Mentor + Connect
-  constellation.py      Feature 4: The Constellation
+  home.py               hero, two buttons, phrase of the day
+  share_skill.py        Share a Skill (tagging, photos, new culture)
+  find_mentor.py        mentor cards + "Request a session"
+  my_sessions.py        student / senior views, accept or suggest a time
+  constellation.py      sky view + culture view with its archive
+  common.py             story card preview/download, archive cards
 core/
-  data.py               loads CSVs into st.session_state; add_* helper functions
+  branding.py           colors, logo (SVG), fonts, all CSS
+  data.py               loads CSVs into st.session_state; privacy helpers; sessions
   tagging.py            extract_skills(): Claude API or keyword fallback
-  matching.py           mentor score (70% skills, 20% availability, 10% neighborhood)
-  graph.py              builds stars + lines and draws them with Plotly
+  matching.py           best-fit sorting (skills, availability, neighborhood)
+  graph.py              builds and draws the constellation (Plotly)
+  share_card.py         makes the Story Card PNG (Pillow)
+  phrases.py            phrase-of-the-day list
 data/                   sample seniors, students, archive, connections (CSV)
-.streamlit/config.toml  dark night-sky theme
+assets/fonts/           Caveat, DM Sans, DM Serif Display, DM Mono, Noto Sans SC (for the Story Card)
+.streamlit/config.toml  theme colors
 ```
 
+### Brand
+| Name | Hex | Used for |
+|---|---|---|
+| Star Gold | `#F2B53A` | logo, headings, buttons, highlights, stars |
+| Night | `#14101F` | main background |
+| Deep Night | `#1F1A2E` | cards, sidebar, inputs |
+| Cream | `#FAF3E6` | body text |
+| Muted Cream | `#B8B0A2` | captions, faded "at risk" stars |
+
+Fonts: DM Serif Display (wordmark), DM Sans (headings and text), Caveat
+(handwritten touches), DM Mono (small tagline), Noto Sans / Noto Sans SC
+(Chinese and other scripts).
+
 ### Common tweaks
-
-- **Add a keyword for tagging:** add a line to `SKILL_KEYWORDS` in `core/tagging.py`.
-- **Teach matching a new synonym:** edit `SYNONYMS` in `core/matching.py`.
-- **Mark two neighborhoods as nearby:** edit `NEARBY` in `core/matching.py`.
-- **Move a culture cluster or change star colors:** edit `CULTURE_CENTERS` /
-  `NODE_STYLE` in `core/graph.py`.
-- **Change the sample data:** edit the CSVs in `data/`. List fields are
-  separated by semicolons, e.g. `Sat AM;Sun PM`.
-
-New entries live in `st.session_state` only. Refreshing the browser resets the
-demo back to the sample data, which makes it easy to run the demo again.
+- **Add a phrase of the day**: add a line to `PHRASES` in `core/phrases.py`.
+- **Add a tagging keyword**: add a line to `SKILL_KEYWORDS` in `core/tagging.py`.
+- **Change the warm messages**: search for `branding.message(` in `pages_logic/`.
+- **Change colors or fonts**: everything is in `core/branding.py`.
