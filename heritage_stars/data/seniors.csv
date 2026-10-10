@@ -1,0 +1,7 @@
+id,name,age,neighborhood,culture,languages,skills,bio,availability
+S1,Lily Wong,78,Sunset,Cantonese,Cantonese;English,Cantonese;Dumpling making;Calligraphy;Family recipes,"I came from Guangzhou in 1972 and have folded dumplings for every Lunar New Year since. My grandchildren live far away, so I would love to teach someone nearby.",Sat AM;Sun PM
+S2,Henry Chan,82,Chinatown,Cantonese,Cantonese;Mandarin;English,Erhu;Cantonese;Folk songs;Calligraphy,"I have played the erhu for sixty years in Chinatown's music clubs. A song is a story your ancestors are still telling.",Sat PM;Wed PM
+S3,Rosa Hernández,74,Mission,Mexican,Spanish;English,Tamales;Spanish;Embroidery;Family recipes,"Every Christmas my kitchen becomes a tamalada, and everyone has a job. I embroider the same flowers my mother taught me in Oaxaca.",Sun AM;Sat AM
+S4,Miguel Torres,80,Excelsior,Mexican,Spanish;English,Spanish;Folk songs;Guitar;Pozole,"I learned guitar from my father in Jalisco and still sing the old corridos. Pull up a chair and I'll teach you one.",Fri PM;Sun PM
+S5,Lourdes Santos,76,Excelsior,Filipino,Tagalog;English,Tagalog;Lumpia;Folk stories;Family recipes,"My lola told me stories on our porch in Batangas, and now I am the lola. I roll lumpia faster than anyone at church.",Sat AM;Sun PM
+S6,Kenji Tanaka,85,Japantown,Japanese,Japanese;English,Origami;Japanese;Calligraphy,"I fold a paper crane every morning, a habit from my mother. Patience is the first lesson, and the paper teaches it for me.",Wed PM;Sat PM

@@ -1,0 +1,11 @@
+id,type,title,culture,content,shared_by,created_by_role,linked_senior_id
+A1,Recipe,Grandma Lily's Pork & Chive Dumplings,Cantonese,"Mix 1 lb ground pork, 1 cup chopped garlic chives, 1 tbsp soy sauce, 1 tsp sesame oil, a pinch of white pepper. Place a spoonful in each wrapper, wet the edge, and pleat 6 times. Boil until they float, then 2 more minutes. Lily says: the more pleats, the more luck.",S1,senior,
+A2,Phrase,"Sik jo faan mei a? (食咗飯未呀?)",Cantonese,"Literally 'Have you eaten yet?' This is how Cantonese grandparents say 'How are you?' and 'I care about you' at the same time.",S1,senior,
+A3,Phrase,"Gung hei fat choi (恭喜發財)",Cantonese,"'Wishing you prosperity.' Said at Lunar New Year. Kids add 'lai see dau loi!' (red envelope, please!) with a big smile.",S2,senior,
+A4,Song,Moon over the River (erhu melody),Cantonese,"A slow melody Henry plays on the erhu at Mid-Autumn Festival. He hums it first so you can hear where the bow should breathe.",S2,senior,
+A5,Recipe,Rosa's Red Pork Tamales,Mexican,"Soak dried corn husks. Beat masa with lard and broth until a spoonful floats in water. Spread masa on the husk, add pork in red chile sauce, fold, and steam standing up for 90 minutes.",S3,senior,
+A6,Phrase,"Mi casa es tu casa",Mexican,"'My house is your house.' Miguel says it to everyone who walks through his door, and he means it.",S4,senior,
+A7,Story,What I learned at Rosa's tamalada,Mexican,"I thought tamales were just food. Rosa showed me each family member has a job: spreading, filling, folding. My job was folding, and I'm keeping it.",T2,student,S3
+A8,Story,The Legend of the Pineapple (Alamat ng Pinya),Filipino,"A lazy girl named Pina never looked for things herself. Her mother wished she had a thousand eyes, and Pina turned into a fruit covered in eyes: the pineapple. Lourdes tells it with a wink.",S5,senior,
+A9,Recipe,Lola's Lumpia Shanghai,Filipino,"Mix ground pork, minced carrot, onion, garlic, egg, salt and pepper. Roll tightly in thin wrappers like a pencil. Fry until golden. Serve with sweet chili sauce. Make 100; they disappear.",S5,senior,
+A10,Story,How to Fold a Paper Crane (and why we fold 1000),Japanese,"Start with a square, fold a bird base, narrow the wings, then reverse-fold the head. Kenji says folding 1,000 cranes (senbazuru) is a wish for healing, one patient fold at a time.",S6,senior,
