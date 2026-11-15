@@ -183,6 +183,7 @@ for (const [label, text, href] of rows) {
   });
   $("details").append(li);
 }
+if (!$("details").children.length) $("details").hidden = true;
 
 // Builds a .vcf file so visitors can add you to their phone's contacts in one tap.
 $("save").addEventListener("click", () => {
