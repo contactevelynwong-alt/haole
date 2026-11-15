@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contact Card</title>
+<meta name="description" content="Tap to connect: LinkedIn, email, phone and a one-tap Save Contact.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one centered card, phone-first. Name and LinkedIn button first, everything else below. */
+:root {
+  --bg: #eef2f4;
+  --card: #ffffff;
+  --fg: #142027;
+  --muted: #5b6b74;
+  --line: #dbe3e7;
+  --accent: #0f6e6a;
+  --accent-fg: #ffffff;
+  --accent-soft: #e2f1ef;
+  --font-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --font-body: "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1518; --card: #152126; --fg: #e8eff1; --muted: #93a5ad;
+    --line: #26363d; --accent: #3fb8ae; --accent-fg: #06201e; --accent-soft: #173431;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 400 16px/1.5 var(--font-body);
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding-block: max(24px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 28px 22px 22px;
+  display: grid;
+  gap: 22px;
+}
+.who { display: grid; gap: 14px; justify-items: start; }
+.avatar {
+  width: 76px; height: 76px; border-radius: 50%;
+  background: var(--accent-soft); color: var(--accent);
+  display: grid; place-items: center;
+  font: 700 28px/1 var(--font-display);
+  overflow: hidden;
+}
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+h1 {
+  margin: 0;
+  font: 700 clamp(28px, 8vw, 34px)/1.1 var(--font-display);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.role { margin: 4px 0 0; color: var(--muted); }
+.bio { margin: 0; color: var(--fg); }
+.actions { display: grid; gap: 10px; }
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 52px; padding: 0 18px;
+  border-radius: 12px; border: 1px solid var(--line);
+  background: transparent; color: var(--fg);
+  font: 600 16px/1 var(--font-body);
+  text-decoration: none; cursor: pointer;
+  transition: transform .12s ease, background .12s ease;
+}
+.btn:active { transform: scale(.98); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btn:focus-visible, .copy:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.details { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.details li {
+  display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--line);
+}
+.details .label { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.details a { color: var(--fg); text-decoration: none; overflow-wrap: anywhere; }
+.details a:hover { text-decoration: underline; }
+.copy {
+  border: 0; background: var(--accent-soft); color: var(--accent);
+  font: 600 13px/1 var(--font-body); padding: 8px 10px; border-radius: 8px; cursor: pointer;
+}
+.foot { margin: 0; font-size: 13px; color: var(--muted); text-align: center; }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+<main class="card">
+  <section class="who">
+    <div class="avatar" id="avatar"></div>
+    <div>
+      <h1 id="name"></h1>
+      <p class="role" id="role"></p>
+    </div>
+    <p class="bio" id="bio"></p>
+  </section>
+
+  <div class="actions">
+    <a class="btn primary" id="linkedin" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.1c0-1.22-.02-2.79-1.7-2.79-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg>
+      Connect on LinkedIn
+    </a>
+    <button class="btn" id="save" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+      Save contact
+    </button>
+  </div>
+
+  <ul class="details" id="details"></ul>
+</main>
+
+<script>
+/* ====== EDIT YOUR DETAILS HERE ======
+   Leave any field as "" to hide it. */
+const CARD = {
+  firstName: "Your",
+  lastName:  "Name",
+  title:     "Your Job Title",
+  company:   "Company",
+  bio:       "One short line about what you do or what you're looking for.",
+  linkedin:  "https://www.linkedin.com/in/yourname",
+  email:     "you@example.com",
+  phone:     "+1 555 123 4567",
+  website:   "https://example.com",
+  photo:     ""   // optional: a URL or a file next to this page, e.g. "photo.jpg"
+};
+/* ==================================== */
+
+const $ = (id) => document.getElementById(id);
+const fullName = `${CARD.firstName} ${CARD.lastName}`.trim();
+document.title = fullName || "Contact Card";
+
+$("name").textContent = fullName;
+$("role").textContent = [CARD.title, CARD.company].filter(Boolean).join(" · ");
+$("bio").textContent = CARD.bio;
+if (!CARD.bio) $("bio").hidden = true;
+
+if (CARD.photo) {
+  const img = new Image();
+  img.src = CARD.photo; img.alt = fullName;
+  $("avatar").append(img);
+} else {
+  $("avatar").textContent = (CARD.firstName[0] || "") + (CARD.lastName[0] || "");
+}
+
+if (CARD.linkedin) $("linkedin").href = CARD.linkedin; else $("linkedin").hidden = true;
+
+const rows = [
+  ["Email",   CARD.email,   CARD.email && `mailto:${CARD.email}`],
+  ["Phone",   CARD.phone,   CARD.phone && `tel:${CARD.phone.replace(/[^\d+]/g, "")}`],
+  ["Website", CARD.website && CARD.website.replace(/^https?:\/\//, "").replace(/\/$/, ""), CARD.website],
+];
+for (const [label, text, href] of rows) {
+  if (!text) continue;
+  const li = document.createElement("li");
+  li.innerHTML = `<span class="label"></span><a></a><button class="copy" type="button">Copy</button>`;
+  li.querySelector(".label").textContent = label;
+  const a = li.querySelector("a");
+  a.textContent = text; a.href = href;
+  if (label === "Website") { a.target = "_blank"; a.rel = "noopener"; }
+  const btn = li.querySelector(".copy");
+  btn.addEventListener("click", async () => {
+    const value = label === "Website" ? CARD.website : text;
+    try { await navigator.clipboard.writeText(value); btn.textContent = "Copied"; }
+    catch { getSelection().selectAllChildren(a); btn.textContent = "Selected"; }
+    setTimeout(() => (btn.textContent = "Copy"), 1600);
+  });
+  $("details").append(li);
+}
+
+// Builds a .vcf file so visitors can add you to their phone's contacts in one tap.
+$("save").addEventListener("click", () => {
+  const esc = (s) => String(s).replace(/([,;\\])/g, "\\$1");
+  const lines = [
+    "BEGIN:VCARD", "VERSION:3.0",
+    `N:${esc(CARD.lastName)};${esc(CARD.firstName)};;;`,
+    `FN:${esc(fullName)}`,
+    CARD.company && `ORG:${esc(CARD.company)}`,
+    CARD.title && `TITLE:${esc(CARD.title)}`,
+    CARD.email && `EMAIL;TYPE=INTERNET:${CARD.email}`,
+    CARD.phone && `TEL;TYPE=CELL:${CARD.phone}`,
+    CARD.website && `URL:${CARD.website}`,
+    CARD.linkedin && `X-SOCIALPROFILE;TYPE=linkedin:${CARD.linkedin}`,
+    CARD.linkedin && `URL;TYPE=LinkedIn:${CARD.linkedin}`,
+    "END:VCARD",
+  ].filter(Boolean);
+  const blob = new Blob([lines.join("\r\n")], { type: "text/vcard" });
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement("a"), {
+    href: url, download: `${fullName.replace(/\s+/g, "_") || "contact"}.vcf`,
+  });
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+</script>
+</body>
+</html>
