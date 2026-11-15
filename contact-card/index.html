@@ -55,7 +55,7 @@ body {
 }
 .who { display: grid; gap: 14px; justify-items: start; }
 .avatar {
-  width: 76px; height: 76px; border-radius: 50%;
+  width: 96px; height: 96px; border-radius: 50%;
   background: var(--accent-soft); color: var(--accent);
   display: grid; place-items: center;
   font: 700 28px/1 var(--font-display);
@@ -70,6 +70,7 @@ h1 {
 }
 .role { margin: 4px 0 0; color: var(--muted); }
 .bio { margin: 0; color: var(--fg); }
+.fun { margin: -6px 0 0; color: var(--muted); font-size: 15px; }
 .actions { display: grid; gap: 10px; }
 .btn {
   display: flex; align-items: center; justify-content: center; gap: 10px;
@@ -86,13 +87,14 @@ h1 {
 .btn:focus-visible, .copy:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .details { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .details li {
-  display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; row-gap: 2px;
   padding: 12px 0; border-bottom: 1px solid var(--line);
 }
-.details .label { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.details a { color: var(--fg); text-decoration: none; overflow-wrap: anywhere; }
+.details .label { grid-column: 1; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.details a { grid-column: 1; color: var(--fg); text-decoration: none; overflow-wrap: anywhere; }
 .details a:hover { text-decoration: underline; }
 .copy {
+  grid-column: 2; grid-row: 1 / span 2;
   border: 0; background: var(--accent-soft); color: var(--accent);
   font: 600 13px/1 var(--font-body); padding: 8px 10px; border-radius: 8px; cursor: pointer;
 }
@@ -109,6 +111,7 @@ h1 {
       <p class="role" id="role"></p>
     </div>
     <p class="bio" id="bio"></p>
+    <p class="fun" id="fun"></p>
   </section>
 
   <div class="actions">
@@ -133,12 +136,13 @@ const CARD = {
   lastName:  "Wong",
   title:     "",
   company:   "",
-  bio:       "",
+  bio:       "15-year-old building in public. I love engineering and robotics.",
+  funFact:   "Off the clock: running, cartwheels, and eating cookies.",
   linkedin:  "https://www.linkedin.com/in/evelynwongg/",
-  email:     "",
+  email:     "evelyn.wong@team4159.org",
   phone:     "",
   website:   "",
-  photo:     ""   // optional: a URL or a file next to this page, e.g. "photo.jpg"
+  photo:     "photo.jpg"   // optional: a URL or a file next to this page, e.g. "photo.jpg"
 };
 /* ==================================== */
 
@@ -150,6 +154,8 @@ $("name").textContent = fullName;
 $("role").textContent = [CARD.title, CARD.company].filter(Boolean).join(" · ");
 $("bio").textContent = CARD.bio;
 if (!CARD.bio) $("bio").hidden = true;
+$("fun").textContent = CARD.funFact || "";
+if (!CARD.funFact) $("fun").hidden = true;
 
 if (CARD.photo) {
   const img = new Image();
