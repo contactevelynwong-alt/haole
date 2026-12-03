@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mathwise – AI Math Tutor</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%235B4BDB'/><text x='32' y='45' font-size='36' text-anchor='middle' fill='white' font-family='Georgia'>∑</text></svg>">
+  <link rel="stylesheet" href="/static/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/vendor/katex/katex.min.js"></script>
+  <script src="/static/vendor/marked.min.js"></script>
+  <script src="/static/vendor/purify.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">∑</span><span>Mathwise</span></div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="tutor" role="tab">Tutor</button>
+      <button class="tab" data-tab="practice" role="tab">Practice</button>
+      <button class="tab" data-tab="progress" role="tab">Progress</button>
+    </nav>
+    <div class="settings">
+      <label>Level
+        <select id="grade">
+          <option>Elementary (grades 1-5)</option>
+          <option>Middle school (grades 6-8)</option>
+          <option selected>High school (grades 9-12)</option>
+          <option>College</option>
+        </select>
+      </label>
+      <label>Language
+        <select id="language"></select>
+      </label>
+    </div>
+  </header>
+
+  <!-- ============================== TUTOR ============================== -->
+  <main id="tab-tutor" class="tabpane active">
+    <section class="chat-col">
+      <div id="messages" class="messages" aria-live="polite">
+        <div class="welcome" id="welcome">
+          <h1>Stuck on a math problem?</h1>
+          <p>Snap a photo, type it, draw it on the whiteboard, or just <b>talk</b> to me. I'll guide you step by step — with drawings when a picture helps.</p>
+          <div class="examples">
+            <button class="example">Solve $2x + 7 = 19$</button>
+            <button class="example">Why is $\frac{1}{2} + \frac{1}{3}$ not $\frac{2}{5}$?</button>
+            <button class="example">Graph $y = x^2 - 4x + 3$ and find its vertex</button>
+            <button class="example">What's the area of a triangle with base 8 and height 5?</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <div class="mode-row">
+          <div class="segmented" id="mode">
+            <button data-mode="guide" class="active" title="Hints, one step at a time">🧭 Guide me</button>
+            <button data-mode="steps" title="Complete worked solution">📋 Full steps</button>
+            <button data-mode="check" title="Find mistakes in your work">✅ Check my work</button>
+          </div>
+          <button id="new-problem" class="ghost">＋ New problem</button>
+        </div>
+        <div id="attachments" class="attachments"></div>
+        <div id="live-transcript" class="live-transcript" hidden></div>
+        <div class="input-row">
+          <label class="icon-btn" title="Upload a photo of your problem">
+            📷<input id="photo-input" type="file" accept="image/*" capture="environment" hidden>
+          </label>
+          <button id="attach-board" class="icon-btn" title="Send the whiteboard with your next message">🖍️</button>
+          <textarea id="input" rows="1" placeholder="Type a math question… (Enter to send, Shift+Enter for a new line)"></textarea>
+          <button id="mic" class="icon-btn mic" title="Dictate (speech to text)">🎤</button>
+          <button id="send" class="send" title="Send">➤</button>
+        </div>
+        <div class="voice-row">
+          <button id="voice-mode" class="voice-toggle">🗣️ Start voice conversation</button>
+          <span id="voice-status" class="voice-status"></span>
+          <label class="auto-speak"><input type="checkbox" id="auto-speak"> Read replies aloud</label>
+        </div>
+      </div>
+    </section>
+
+    <section class="board-col">
+      <div class="board-head">
+        <h2>Whiteboard</h2>
+        <div class="drawing-nav">
+          <button id="prev-drawing" class="ghost small" title="Previous tutor drawing">‹</button>
+          <span id="drawing-label">No tutor drawings yet</span>
+          <button id="next-drawing" class="ghost small" title="Next tutor drawing">›</button>
+        </div>
+      </div>
+      <div class="board-toolbar">
+        <div class="tools">
+          <button data-tool="pen" class="tool active" title="Pen">✏️</button>
+          <button data-tool="line" class="tool" title="Straight line">📏</button>
+          <button data-tool="highlighter" class="tool" title="Highlighter">🖌️</button>
+          <button data-tool="eraser" class="tool" title="Eraser">🧽</button>
+        </div>
+        <div class="colors">
+          <button class="color active" data-color="#1E1B33" style="--c:#1E1B33" title="Black"></button>
+          <button class="color" data-color="#5B4BDB" style="--c:#5B4BDB" title="Purple"></button>
+          <button class="color" data-color="#E8543E" style="--c:#E8543E" title="Red"></button>
+          <button class="color" data-color="#1F9D6B" style="--c:#1F9D6B" title="Green"></button>
+          <button class="color" data-color="#2D7FF9" style="--c:#2D7FF9" title="Blue"></button>
+        </div>
+        <input id="size" type="range" min="2" max="16" value="4" title="Thickness">
+        <div class="tools">
+          <button id="undo" class="tool" title="Undo">↶</button>
+          <button id="clear-marks" class="tool" title="Erase my marks">🗑️</button>
+          <button id="blank-board" class="tool" title="Blank board">⬜</button>
+        </div>
+      </div>
+      <div id="board" class="board">
+        <div id="tutor-layer" class="tutor-layer"></div>
+        <canvas id="canvas" width="1200" height="800"></canvas>
+      </div>
+      <button id="ask-board" class="primary wide">Ask the tutor about my drawing</button>
+      <p class="hint">Draw a problem, work it out by hand, or mark up the tutor's drawing — then send it.</p>
+    </section>
+  </main>
+
+  <!-- ============================= PRACTICE ============================ -->
+  <main id="tab-practice" class="tabpane">
+    <div class="practice">
+      <div class="card">
+        <h2>Practice problems</h2>
+        <div class="practice-form">
+          <input id="topic" placeholder="Topic, e.g. fractions, quadratic equations, derivatives">
+          <select id="difficulty"><option>Easy</option><option selected>Medium</option><option>Hard</option></select>
+          <button id="gen-practice" class="primary">Give me a problem</button>
+        </div>
+        <div id="topic-chips" class="chips"></div>
+      </div>
+      <div id="practice-card" class="card" hidden>
+        <div class="practice-topic" id="p-topic"></div>
+        <div class="practice-problem md" id="p-problem"></div>
+        <div class="answer-row">
+          <input id="p-answer" placeholder="Your answer">
+          <button id="p-check" class="primary">Check</button>
+        </div>
+        <div id="p-feedback" class="feedback md" hidden></div>
+        <div class="practice-actions">
+          <button id="p-hint" class="ghost">💬 Get help from the tutor</button>
+          <button id="p-solution" class="ghost">📋 Show solution</button>
+          <button id="p-next" class="ghost">➡️ Next problem</button>
+        </div>
+        <div id="p-solution-box" class="solution md" hidden></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============================= PROGRESS ============================ -->
+  <main id="tab-progress" class="tabpane">
+    <div class="progress">
+      <div class="stats" id="stats"></div>
+      <div class="card">
+        <h2>Recent problems</h2>
+        <ul id="recent" class="recent"></ul>
+      </div>
+      <div class="card">
+        <h2>Practice by topic</h2>
+        <div id="topic-stats"></div>
+      </div>
+      <button id="reset-progress" class="ghost">Reset progress</button>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
