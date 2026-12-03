@@ -29,7 +29,8 @@ export async function proposePlan(input: { topic: string; level: string; goal: s
 Student request: "${input.topic || "(see attached material)"}"
 Level: ${input.level}. Goal: ${input.goal}. Preferred style: ${input.style}.${input.mode === "missed_class" ? "\nThe student MISSED A CLASS; the request/material describes what was covered. Build a tailored catch-up mini-lesson." : ""}${input.mode === "homework" ? "\nThis is homework help on the specific problem(s) shown: plan around solving them together, not a generic lesson." : ""}
 ${images.length || documents.length ? "Base the plan on the attached material, following its order and notation." : ""}
-Return JSON: {"title": short lesson title (max 6 words), "subject": one of math|physics|chemistry|biology|economics|cs|history|english|other, "steps": 3 to 8 items of {"title": short step title, "minutes": integer estimate, "why": one short line on why this matters}}.`,
+Return JSON: {"title": short lesson title (max 6 words), "subject": one of math|physics|chemistry|biology|economics|cs|history|english|other, "steps": 3 to 8 items of {"title": short step title, "minutes": integer estimate, "why": one short line on why this matters}}.
+Never reveal answers or intermediate results in step titles or "why" lines: the student will solve it themselves.`,
     { images, documents, effort: "low" },
   );
   const subject = (["math", "physics", "chemistry", "biology", "economics", "cs", "history", "english", "other"] as const).includes(res.subject) ? res.subject : guessSubject(input.topic);

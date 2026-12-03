@@ -54,3 +54,17 @@ test("lesson smoke test", async ({ page }) => {
   await page.keyboard.press("Space");
   await page.keyboard.press("3");
 });
+
+test("interrupting stops the tutor mid-sentence and it answers the interruption", async ({ page, request }) => {
+  await page.addInitScript(() => sessionStorage.setItem("lumen-ok", "1"));
+  const { id } = await (await request.post("/api/lessons", { data: { title: "Photosynthesis", topic: "Explain photosynthesis visually, in detail", subject: "biology", plan: [] } })).json();
+  await page.goto(`/lesson/${id}`);
+  await expect(page.getByTestId("caption")).toBeVisible({ timeout: 60_000 });
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("transcript")).toContainText("interrupted");
+  await expect(page.getByTestId("caption")).toBeHidden();
+  await page.getByTestId("chat-input").fill("Wait, what is chlorophyll?");
+  await page.getByTestId("send").click();
+  await expect(page.getByTestId("transcript")).toContainText(/chlorophyll/i, { timeout: 60_000 });
+  await expect(page.locator("[data-testid=transcript] p").last()).toContainText(/\w+/, { timeout: 60_000 });
+});
