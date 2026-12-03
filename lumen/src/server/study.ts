@@ -130,3 +130,11 @@ export async function defineTerm(term: string, context?: string) {
   const text = await askClaude(`Define "${term}" for a student in one or two plain sentences${context ? ` (context: ${context.slice(0, 300)})` : ""}. No preamble.`, { effort: "low" });
   return text.trim();
 }
+
+/** Turn a selection on the board into a flashcard. */
+export async function cardFromSelection(input: { description: string; image?: ImageBlock; topic?: string }) {
+  return askJson<{ front: string; back: string }>(
+    `A student selected this part of their whiteboard lesson${input.topic ? ` on "${input.topic}"` : ""} and wants a flashcard from it.\nSelected objects:\n${input.description.slice(0, 3000)}\n\nWrite ONE flashcard that tests the key idea (not trivia). Use $...$ for math. Reply with JSON only: {"front": "...", "back": "..."}`,
+    { images: input.image ? [input.image] : [], effort: "low" },
+  );
+}

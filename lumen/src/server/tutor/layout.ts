@@ -73,6 +73,14 @@ export class BoardModel {
         else [x, y] = [b.x, b.y - h - ROW_GAP];
       }
     }
+    // Keep it inside the visible width: if it would run off the right edge, drop to the next row.
+    const right = Math.max(this.viewport.x + this.viewport.w, MARGIN_X + 640) - 24;
+    if (typeof opts.x !== "number" && x + w > right) {
+      const target = ref ? this.objects.get(ref[2].trim()) : undefined;
+      if (target && ref![1] === "right_of") [x, y] = [target.bbox.x, target.bbox.y + target.bbox.h + ROW_GAP];
+      else x = MARGIN_X;
+      if (x + w > right) x = Math.max(this.viewport.x + 24, right - w);
+    }
     if (typeof opts.x === "number") x = opts.x;
     if (typeof opts.y === "number") y = opts.y;
     const box = { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };

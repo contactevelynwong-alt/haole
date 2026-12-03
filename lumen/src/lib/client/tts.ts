@@ -127,6 +127,9 @@ class TTS {
   }
 
   /** Start synthesizing ahead of time so playback is gapless. */
+  /** Per-lesson mute (the lesson's Voice option); captions still pace the words. */
+  muted = false;
+
   prefetch(text: string) {
     if (this.useKokoro()) this.synth(text).catch(() => {});
   }
@@ -134,7 +137,7 @@ class TTS {
   /** Speak one sentence; resolves when finished or stopped. */
   async speak(text: string, h: SpeakHandlers = {}): Promise<void> {
     const s = useSettings.getState().settings;
-    if (!s.voiceEnabled) return this.silent(text, h, 0.75);
+    if (!s.voiceEnabled || this.muted) return this.silent(text, h, 0.75);
     if (this.useKokoro()) {
       try {
         return await this.speakKokoro(text, h);

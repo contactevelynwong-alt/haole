@@ -17,7 +17,7 @@ export function detectEngine(): SttEngine {
   if (typeof window === "undefined") return "none";
   const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
   if (SR) return "webspeech";
-  if (navigator.mediaDevices?.getUserMedia && typeof AudioWorkletNode !== "undefined") return "whisper";
+  if (navigator.mediaDevices && typeof AudioWorkletNode !== "undefined") return "whisper";
   return "none";
 }
 

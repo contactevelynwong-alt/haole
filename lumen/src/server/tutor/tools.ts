@@ -158,6 +158,7 @@ export function createTutorMcpServer(host: TutorHost) {
       },
       async (a) =>
         add(
+          "plot_graph",
           "graph",
           {
             functions: a.functions,

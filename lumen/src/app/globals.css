@@ -242,3 +242,54 @@ h3 {
   from { opacity: 0; transform: translate(var(--tw-translate-x, 0), var(--tw-translate-y, 0)) scale(0.97); }
   to { opacity: 1; transform: translate(var(--tw-translate-x, 0), var(--tw-translate-y, 0)) scale(1); }
 }
+
+/* ---- board reveal animations ---- */
+@keyframes lumen-reveal {
+  from { mask-position: 100% 0; -webkit-mask-position: 100% 0; }
+  to { mask-position: 0 0; -webkit-mask-position: 0 0; }
+}
+.reveal-write {
+  -webkit-mask-image: linear-gradient(90deg, #000 0 42%, transparent 58% 100%);
+  mask-image: linear-gradient(90deg, #000 0 42%, transparent 58% 100%);
+  -webkit-mask-size: 260% 100%;
+  mask-size: 260% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  animation: lumen-reveal var(--dur, 1s) linear both;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes lumen-draw { to { stroke-dashoffset: 0; } }
+.draw-path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: lumen-draw var(--dur, 0.7s) cubic-bezier(.35,.1,.25,1) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes lumen-fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+.fade-in { animation: lumen-fade 320ms ease-out both; animation-delay: var(--delay, 0ms); }
+@keyframes lumen-glow { 0% { opacity: 0; transform: scale(.96); } 30% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+.glow-in { animation: lumen-glow 550ms ease-out both; animation-delay: var(--delay, 0ms); }
+@keyframes lumen-pop { 0% { opacity: 0; transform: scale(.4); } 70% { transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+.pop-in { animation: lumen-pop 420ms cubic-bezier(.2,.9,.3,1.3) both; animation-delay: var(--delay, 0ms); }
+@keyframes step-done { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--success) 45%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+.step-done-glow { animation: step-done 1.1s ease-out; }
+
+/* ---------- print (study guide → PDF) ---------- */
+@media print {
+  [data-noprint] {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .print-sheet {
+    box-shadow: none !important;
+    border: 0 !important;
+    padding: 0 !important;
+  }
+  @page {
+    margin: 18mm;
+  }
+}

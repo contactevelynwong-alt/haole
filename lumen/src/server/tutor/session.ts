@@ -252,6 +252,8 @@ export class LiveSession implements TutorHost {
       if (!this.reserved.has(name)) this.reserved.set(name, []);
       this.reserved.get(name)!.push(this.seq++);
       this.state("drawing", String(e.content_block.name).replace("mcp__board__", ""));
+    } else if (e.type === "content_block_start" && e.content_block?.type === "text") {
+      if (this.turnText && !/\s$/.test(this.turnText)) this.turnText += " ";
     } else if (e.type === "content_block_delta" && e.delta?.type === "text_delta") {
       const t: string = e.delta.text;
       this.turnText += t;

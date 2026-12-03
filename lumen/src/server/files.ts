@@ -9,7 +9,7 @@ export async function extractText(filePath: string, mime: string, filename: stri
     if (mime === "application/pdf" || filename.toLowerCase().endsWith(".pdf")) {
       const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
       const data = new Uint8Array(fs.readFileSync(filePath));
-      const doc = await pdfjs.getDocument({ data, useSystemFonts: true, isEvalSupported: false }).promise;
+      const doc = await pdfjs.getDocument({ data, useSystemFonts: true, isEvalSupported: false } as any).promise;
       const pages: string[] = [];
       for (let i = 1; i <= Math.min(doc.numPages, 80); i++) {
         const page = await doc.getPage(i);

@@ -79,7 +79,7 @@ export const useBoard = create<BoardState>((set, get) => ({
   order: [],
   page: 0,
   pages: 1,
-  camera: { x: 0, y: 0, zoom: 1 },
+  camera: { x: -40, y: 0, zoom: 1 },
   cameraAnim: false,
   viewport: { w: 1200, h: 800 },
   tool: "pen",
@@ -117,7 +117,7 @@ export const useBoard = create<BoardState>((set, get) => ({
   setPage(p) {
     const s = get();
     if (p === s.page) return;
-    set({ page: p, selection: [], camera: { x: 0, y: 0, zoom: s.camera.zoom }, ...send(s, { kind: "page", page: p }) });
+    set({ page: p, selection: [], camera: { x: -40, y: 0, zoom: s.camera.zoom }, ...send(s, { kind: "page", page: p }) });
   },
   addPage() {
     const s = get();
@@ -223,7 +223,7 @@ export const useBoard = create<BoardState>((set, get) => ({
   zoomToFit() {
     const s = get();
     const objs = Object.values(s.objects).filter((o) => o.page === s.page);
-    if (!objs.length) return get().setCamera({ x: 0, y: 0, zoom: 1 }, true);
+    if (!objs.length) return get().setCamera({ x: -40, y: 0, zoom: 1 }, true);
     const box = objs.map((o) => o.bbox).reduce(bboxUnion);
     const zoom = Math.min(2, Math.max(0.2, Math.min(s.viewport.w / (box.w + 160), s.viewport.h / (box.h + 160))));
     get().setCamera({ zoom, x: box.x - (s.viewport.w / zoom - box.w) / 2, y: box.y - (s.viewport.h / zoom - box.h) / 2 }, true);
